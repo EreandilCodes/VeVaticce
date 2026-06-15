@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — Ve Vatičce</title>
+  <link rel="stylesheet" href="/css/vevaticce.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { display:flex; align-items:center; justify-content:center; min-height:100vh; background:var(--bg-warm); }
+    .register-box { background:#fff; padding:40px; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.06); width:100%; max-width:400px; }
+    .register-box h2 { font-family:'Georgia',serif; text-align:center; margin-bottom:24px; color:var(--primary-dark); }
+    .form-group { margin-bottom:16px; }
+    .form-group label { display:block; font-size:.85rem; font-weight:600; margin-bottom:6px; }
+    .form-group input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:6px; }
+    .btn-primary { width:100%; padding:12px; margin-top:8px; }
+    .link { display:block; text-align:center; margin-top:16px; font-size:.88rem; }
+  </style>
+</head>
+<body>
+  <div class="register-box">
+    <h2>Ve Vatičce</h2>
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="first_name">First Name</label>
+        <input type="text" id="first_name" name="first_name" required>
+      </div>
+      <div class="form-group">
+        <label for="last_name">Last Name</label>
+        <input type="text" id="last_name" name="last_name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required minlength="6">
+      </div>
+      <button type="submit" class="btn-primary"><i class="fas fa-user-plus"></i> Create Account</button>
+    </form>
+    <a href="/login" class="link">Already have an account? Login</a>
+  </div>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>
