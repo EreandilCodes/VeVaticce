@@ -124,7 +124,7 @@ export async function initDatabase() {
       id             ${pk},
       parent_id      INTEGER,
       title_cz       VARCHAR(255) NOT NULL,
-      title_en       VARCHAR(255) NOT NULL,
+      title_en       VARCHAR(255) DEFAULT '',
       slug           VARCHAR(255) UNIQUE NOT NULL,
       description_cz TEXT,
       description_en TEXT,
@@ -142,7 +142,7 @@ export async function initDatabase() {
     CREATE TABLE IF NOT EXISTS colors (
       id            ${pk},
       name_cz       VARCHAR(100) NOT NULL,
-      name_en       VARCHAR(100) NOT NULL,
+      name_en       VARCHAR(100) DEFAULT '',
       slug          VARCHAR(100) UNIQUE NOT NULL,
       hex_code      VARCHAR(7),
       display_order INTEGER DEFAULT 0,
@@ -177,14 +177,30 @@ export async function initDatabase() {
   `);
   logger.info('table_ready', { table: 'tags' });
 
+  // ── product_types ──
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS product_types (
+      id            ${pk},
+      name_cz       VARCHAR(100) NOT NULL,
+      name_en       VARCHAR(100) DEFAULT '',
+      slug          VARCHAR(100) UNIQUE NOT NULL,
+      display_order INTEGER DEFAULT 0,
+      is_active     BOOLEAN DEFAULT TRUE,
+      created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  logger.info('table_ready', { table: 'product_types' });
+
   // ── products (generic shop products + sets + set_variants) ──
   await db.exec(`
     CREATE TABLE IF NOT EXISTS products (
       id              ${pk},
       type            VARCHAR(50) DEFAULT 'other',
+      product_type_id INTEGER,
       category_id     INTEGER,
       title_cz        VARCHAR(255) NOT NULL,
-      title_en        VARCHAR(255) NOT NULL,
+      title_en        VARCHAR(255) DEFAULT '',
       slug            VARCHAR(255) UNIQUE NOT NULL,
       description_cz  TEXT,
       description_en  TEXT,
@@ -197,10 +213,31 @@ export async function initDatabase() {
       is_active       BOOLEAN DEFAULT TRUE,
       is_featured     BOOLEAN DEFAULT FALSE,
       created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (product_type_id) REFERENCES product_types(id)
     )
   `);
   logger.info('table_ready', { table: 'products' });
+
+  // Migration: add product_type_id to existing products table if missing
+  try {
+    await db.exec('ALTER TABLE products ADD COLUMN product_type_id INTEGER REFERENCES product_types(id)');
+    logger.info('migration_added', { column: 'product_type_id' });
+  } catch (e) {
+    // Column already exists — ignore
+  }
+
+  // ── product_colors junction ──
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS product_colors (
+      product_id INTEGER NOT NULL,
+      color_id   INTEGER NOT NULL,
+      PRIMARY KEY (product_id, color_id),
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+      FOREIGN KEY (color_id) REFERENCES colors(id) ON DELETE CASCADE
+    )
+  `);
+  logger.info('table_ready', { table: 'product_colors' });
 
   // ── sets / kits (extends products concept for crochet) ──
   await db.exec(`
@@ -209,7 +246,7 @@ export async function initDatabase() {
       project_id      INTEGER,
       product_id      INTEGER,
       title_cz        VARCHAR(255) NOT NULL,
-      title_en        VARCHAR(255) NOT NULL,
+      title_en        VARCHAR(255) DEFAULT '',
       slug            VARCHAR(255) UNIQUE NOT NULL,
       description_cz  TEXT,
       description_en  TEXT,
@@ -226,6 +263,30 @@ export async function initDatabase() {
     )
   `);
   logger.info('table_ready', { table: 'crochet_sets' });
+
+  // ── set_products junction ──
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS set_products (
+      set_id     INTEGER NOT NULL,
+      product_id INTEGER NOT NULL,
+      PRIMARY KEY (set_id, product_id),
+      FOREIGN KEY (set_id) REFERENCES crochet_sets(id) ON DELETE CASCADE,
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    )
+  `);
+  logger.info('table_ready', { table: 'set_products' });
+
+  // ── set_patterns junction ──
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS set_patterns (
+      set_id     INTEGER NOT NULL,
+      pattern_id INTEGER NOT NULL,
+      PRIMARY KEY (set_id, pattern_id),
+      FOREIGN KEY (set_id) REFERENCES crochet_sets(id) ON DELETE CASCADE,
+      FOREIGN KEY (pattern_id) REFERENCES digital_patterns(id) ON DELETE CASCADE
+    )
+  `);
+  logger.info('table_ready', { table: 'set_patterns' });
 
   // ── set_variants ──
   await db.exec(`
@@ -253,7 +314,7 @@ export async function initDatabase() {
       project_id      INTEGER,
       product_id      INTEGER,
       title_cz        VARCHAR(255) NOT NULL,
-      title_en        VARCHAR(255) NOT NULL,
+      title_en        VARCHAR(255) DEFAULT '',
       slug            VARCHAR(255) UNIQUE NOT NULL,
       description_cz  TEXT,
       description_en  TEXT,
@@ -273,7 +334,7 @@ export async function initDatabase() {
     CREATE TABLE IF NOT EXISTS projects (
       id              ${pk},
       title_cz        VARCHAR(255) NOT NULL,
-      title_en        VARCHAR(255) NOT NULL,
+      title_en        VARCHAR(255) DEFAULT '',
       slug            VARCHAR(255) UNIQUE NOT NULL,
       description_cz  TEXT,
       description_en  TEXT,
@@ -315,9 +376,9 @@ export async function initDatabase() {
   await db.exec(`
     CREATE TABLE IF NOT EXISTS posts (
       id           ${pk},
-      title_cz     VARCHAR(255) NOT NULL,
-      title_en     VARCHAR(255) NOT NULL,
-      slug         VARCHAR(255) UNIQUE NOT NULL,
+      title_cz        VARCHAR(255) NOT NULL,
+      title_en        VARCHAR(255) DEFAULT '',
+      slug            VARCHAR(255) UNIQUE NOT NULL,
       content_cz   TEXT,
       content_en   TEXT,
       excerpt_cz   TEXT,
@@ -337,31 +398,45 @@ export async function initDatabase() {
   // ── page_content ──
   await db.exec(`
     CREATE TABLE IF NOT EXISTS page_content (
-      id            ${pk},
-      section_key   VARCHAR(50) UNIQUE NOT NULL,
-      section_title VARCHAR(255) NOT NULL,
-      content       TEXT,
-      image_url     VARCHAR(255),
-      display_order INTEGER DEFAULT 0,
-      is_active     BOOLEAN DEFAULT TRUE,
-      created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      id               ${pk},
+      section_key      VARCHAR(50) UNIQUE NOT NULL,
+      section_title    VARCHAR(255) NOT NULL,
+      content          TEXT,
+      section_title_cz VARCHAR(255) NOT NULL DEFAULT '',
+      section_title_en VARCHAR(255) NOT NULL DEFAULT '',
+      content_cz       TEXT DEFAULT '',
+      content_en       TEXT DEFAULT '',
+      image_url        VARCHAR(255),
+      display_order    INTEGER DEFAULT 0,
+      is_active        BOOLEAN DEFAULT TRUE,
+      created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
 
+  // Bilingual migration: backfill _cz columns from legacy single fields
+  await db.prepare(
+    `UPDATE page_content SET section_title_cz = section_title WHERE section_title_cz = ''`
+  ).run();
+  await db.prepare(
+    `UPDATE page_content SET content_cz = content WHERE content_cz = '' AND content IS NOT NULL`
+  ).run();
+
   const defaultSections = [
-    { key: 'hero',            title: 'Hero',            order: 1 },
-    { key: 'about',           title: 'About Us',        order: 2 },
-    { key: 'how_it_works',    title: 'How It Works',    order: 3 },
-    { key: 'contact',         title: 'Contact Us',      order: 4 },
-    { key: 'footer',          title: 'Footer',          order: 5 }
+    { key: 'hero',            title_cz: 'Hero',            title_en: 'Hero',            order: 1 },
+    { key: 'about',           title_cz: 'O nás',           title_en: 'About Us',        order: 2 },
+    { key: 'how_it_works',    title_cz: 'Jak to funguje',  title_en: 'How It Works',    order: 3 },
+    { key: 'contact',         title_cz: 'Kontakt',         title_en: 'Contact Us',      order: 4 },
+    { key: 'footer',          title_cz: 'Zápatí',          title_en: 'Footer',          order: 5 }
   ];
   for (const s of defaultSections) {
-    await db.prepare(
-      `INSERT INTO page_content (section_key, section_title, display_order, content)
-       VALUES (?, ?, ?, ?)
-       ON CONFLICT (section_key) DO NOTHING`
-    ).run(s.key, s.title, s.order, '');
+    const existing = await db.prepare('SELECT id, section_title_cz FROM page_content WHERE section_key = ?').get(s.key);
+    if (!existing) {
+      await db.prepare(
+        `INSERT INTO page_content (section_key, section_title, section_title_cz, section_title_en, display_order, content)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      ).run(s.key, s.title_cz, s.title_cz, s.title_en, s.order, '');
+    }
   }
   logger.info('table_ready', { table: 'page_content' });
 
@@ -371,7 +446,7 @@ export async function initDatabase() {
       id                  ${pk},
       menu_key            VARCHAR(50) UNIQUE NOT NULL,
       label_cz            VARCHAR(255) NOT NULL,
-      label_en            VARCHAR(255) NOT NULL,
+      label_en            VARCHAR(255) DEFAULT '',
       href                VARCHAR(255) NOT NULL,
       icon                VARCHAR(50),
       display_order       INTEGER DEFAULT 0,
@@ -613,6 +688,34 @@ async function seedDefaultData() {
       ).run(c.title_cz, c.title_en, c.slug);
     }
     logger.info('seeded', { table: 'categories', count: categories.length });
+  }
+
+  // Seed product types
+  const existingTypes = await db.prepare('SELECT COUNT(*) as count FROM product_types').get();
+  if (existingTypes.count === 0) {
+    const types = [
+      { name_cz: 'Příze', name_en: 'Yarn', slug: 'yarn', order: 1 },
+      { name_cz: 'Háčky', name_en: 'Hooks', slug: 'hooks', order: 2 },
+      { name_cz: 'Jehlice', name_en: 'Needles', slug: 'needles', order: 3 },
+      { name_cz: 'Nářadí', name_en: 'Tools', slug: 'tools', order: 4 },
+      { name_cz: 'Doplňky', name_en: 'Accessories', slug: 'accessories', order: 5 },
+      { name_cz: 'Vzory', name_en: 'Patterns', slug: 'patterns', order: 6 },
+      { name_cz: 'Ostatní', name_en: 'Other', slug: 'other', order: 99 }
+    ];
+    for (const t of types) {
+      await db.prepare(
+        'INSERT INTO product_types (name_cz, name_en, slug, display_order) VALUES (?, ?, ?, ?)'
+      ).run(t.name_cz, t.name_en, t.slug, t.order);
+    }
+    logger.info('seeded', { table: 'product_types', count: types.length });
+  }
+
+  // Migration: backfill product_type_id from type text for existing products
+  const productTypes = await db.prepare('SELECT id, slug FROM product_types').all();
+  for (const pt of productTypes) {
+    await db.prepare(
+      'UPDATE products SET product_type_id = ? WHERE type = ? AND product_type_id IS NULL'
+    ).run(pt.id, pt.slug);
   }
 
   // Seed superadmin

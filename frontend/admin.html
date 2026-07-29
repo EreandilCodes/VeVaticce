@@ -17,178 +17,222 @@
     </div>
   </div>
   <nav class="admin-nav">
-    <ul>
-      <li><a href="#" data-section="pages" class="active"><i class="fas fa-file-alt"></i> Pages</a></li>
-      <li><a href="#" data-section="projects"><i class="fas fa-project-diagram"></i> Projects</a></li>
-      <li><a href="#" data-section="sets"><i class="fas fa-box-open"></i> Sets / Kits</a></li>
-      <li><a href="#" data-section="products"><i class="fas fa-box"></i> Products</a></li>
-      <li><a href="#" data-section="categories"><i class="fas fa-tags"></i> Categories</a></li>
-      <li><a href="#" data-section="colors"><i class="fas fa-palette"></i> Colors</a></li>
-      <li><a href="#" data-section="digital-patterns"><i class="fas fa-file-pdf"></i> Patterns</a></li>
-      <li><a href="#" data-section="videos"><i class="fas fa-video"></i> Videos</a></li>
-      <li><a href="#" data-section="posts"><i class="fas fa-newspaper"></i> Posts</a></li>
-      <li><a href="#" data-section="uploads"><i class="fas fa-images"></i> Media</a></li>
-      <li><a href="#" data-section="orders"><i class="fas fa-shopping-cart"></i> Orders</a></li>
-      <li><a href="#" data-section="users"><i class="fas fa-users"></i> Users</a></li>
-      <li><a href="#" data-section="newsletter"><i class="fas fa-envelope"></i> Newsletter</a></li>
-      <li><a href="#" data-section="menu"><i class="fas fa-bars"></i> Menu</a></li>
-      <li><a href="#" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
-      <li><a href="#" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
-    </ul>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">Overview</div>
+      <a href="#" data-section="dashboard" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+    </div>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">Content</div>
+      <a href="#" data-section="pages"><i class="fas fa-file-alt"></i> Pages</a>
+      <a href="#" data-section="posts"><i class="fas fa-newspaper"></i> Posts</a>
+      <a href="#" data-section="menu"><i class="fas fa-bars"></i> Menu</a>
+      <a href="#" data-section="uploads"><i class="fas fa-images"></i> Media</a>
+    </div>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">Catalog</div>
+      <a href="#" data-section="products"><i class="fas fa-box"></i> Products</a>
+      <a href="#" data-section="sets"><i class="fas fa-box-open"></i> Sets / Kits</a>
+      <a href="#" data-section="categories"><i class="fas fa-tags"></i> Categories</a>
+      <a href="#" data-section="colors"><i class="fas fa-palette"></i> Colors</a>
+      <a href="#" data-section="product-types"><i class="fas fa-tag"></i> Product Types</a>
+      <a href="#" data-section="digital-patterns"><i class="fas fa-file-pdf"></i> Patterns</a>
+    </div>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">Projects</div>
+      <a href="#" data-section="projects"><i class="fas fa-project-diagram"></i> Projects</a>
+      <a href="#" data-section="videos"><i class="fas fa-video"></i> Videos</a>
+    </div>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">Sales</div>
+      <a href="#" data-section="orders"><i class="fas fa-shopping-cart"></i> Orders</a>
+      <a href="#" data-section="newsletter"><i class="fas fa-envelope"></i> Newsletter</a>
+    </div>
+    <div class="admin-nav-group">
+      <div class="admin-nav-label">System</div>
+      <a href="#" data-section="users"><i class="fas fa-users"></i> Users</a>
+
+    </div>
+    <div class="admin-nav-spacer"></div>
+    <a href="#" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </nav>
 </aside>
 
 <main class="admin-main">
   <div class="admin-header">
-    <h1 id="sectionTitle">Pages</h1>
-    <div style="display:flex;gap:.5rem;align-items:center">
-      <a href="/" target="_blank" class="btn-secondary" style="text-decoration:none"><i class="fas fa-external-link-alt"></i> View Site</a>
-      <button id="addNewBtn" class="btn-primary"><i class="fas fa-plus"></i> Add New</button>
+    <button class="admin-mobile-toggle btn btn-ghost" id="sidebarToggle" aria-label="Toggle sidebar"><i class="fas fa-bars"></i></button>
+    <div class="admin-header__titles">
+      <h1 id="sectionTitle">Dashboard</h1>
+      <p id="sectionDesc" class="admin-header__desc">Overview of your store</p>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <a href="/" target="_blank" class="btn btn-secondary"><i class="fas fa-external-link-alt"></i> <span>View Site</span></a>
+      <button id="addNewBtn" type="button" class="btn btn-primary"><i class="fas fa-plus"></i> <span>Add New</span></button>
     </div>
   </div>
 
+  <!-- Dashboard -->
+  <section id="dashboardSection" class="admin-section active">
+    <div class="dashboard-grid" id="dashboardGrid">
+      <div class="dashboard-card"><div class="loading-dots">Loading</div></div>
+    </div>
+  </section>
+
   <!-- Pages -->
-  <section id="pagesSection" class="admin-section active">
-    <div class="admin-table-container">
+  <section id="pagesSection" class="admin-section">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>Key</th><th>Title</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead>
         <tbody id="pagesTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Projects -->
   <section id="projectsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Image</th><th>Title (CZ)</th><th>Difficulty</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="projectsTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Sets -->
   <section id="setsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Image</th><th>Title (CZ)</th><th>Project</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="setsTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Products -->
   <section id="productsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Image</th><th>Title (CZ)</th><th>Price</th><th>Stock</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="productsTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Categories -->
   <section id="categoriesSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Title (CZ)</th><th>Slug</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="categoriesTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Colors -->
   <section id="colorsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Color</th><th>Name (CZ)</th><th>Name (EN)</th><th>Slug</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="colorsTable"></tbody>
       </table>
-    </div>
+    </div></div>
+  </section>
+
+  <!-- Product Types -->
+  <section id="product-typesSection" class="admin-section">
+    <div class="admin-card"><div class="admin-table-container">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Name (CZ)</th><th>Name (EN)</th><th>Slug</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="productTypesTable"></tbody>
+      </table>
+    </div></div>
   </section>
 
   <!-- Digital Patterns -->
   <section id="digital-patternsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Title (CZ)</th><th>Project</th><th>Delivery</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="patternsTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Videos -->
   <section id="videosSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Title (CZ)</th><th>YouTube</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="videosTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Posts -->
   <section id="postsSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Title (CZ)</th><th>Slug</th><th>Published</th><th>Actions</th></tr></thead>
         <tbody id="postsTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Media -->
   <section id="uploadsSection" class="admin-section">
-    <div id="uploadsGrid" class="uploads-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;"></div>
+    <div class="admin-card" style="padding:24px;">
+      <div class="upload-form" id="uploadForm">
+        <label class="form-label">Upload New Image</label>
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="uploadFileInput" accept="image/jpeg,image/png,image/gif,image/webp" class="form-input" style="flex:1;padding:10px 16px;height:auto;">
+          <button type="button" class="btn btn-primary" id="uploadBtn" onclick="window.admin.uploadImage()" style="white-space:nowrap;"><i class="fas fa-upload"></i> Upload</button>
+        </div>
+        <div id="uploadProgress" style="display:none;margin-top:8px;font-size:13px;color:var(--color-text-muted);"></div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--color-border);margin:20px 0;">
+      <div id="uploadsGrid" class="uploads-grid"></div>
+    </div>
   </section>
 
   <!-- Orders -->
   <section id="ordersSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th><th>Actions</th></tr></thead>
         <tbody id="ordersTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Users -->
   <section id="usersSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Email</th><th>Name</th><th>Role</th><th>Verified</th><th>Actions</th></tr></thead>
         <tbody id="usersTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Newsletter -->
   <section id="newsletterSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Email</th><th>Status</th><th>Language</th><th>Date</th></tr></thead>
         <tbody id="newsletterTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
   <!-- Menu -->
   <section id="menuSection" class="admin-section">
-    <div class="admin-table-container">
+    <div class="admin-card"><div class="admin-table-container">
       <table class="admin-table">
         <thead><tr><th>ID</th><th>Key</th><th>Label (CZ)</th><th>Label (EN)</th><th>Href</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody id="menuTable"></tbody>
       </table>
-    </div>
+    </div></div>
   </section>
 
-  <!-- Settings -->
-  <section id="settingsSection" class="admin-section">
-    <div class="admin-table-container" style="padding:24px;">
-      <h3>Shop Settings</h3>
-      <p style="margin-top:8px;color:var(--text-light);">Settings management coming soon.</p>
-    </div>
-  </section>
 
 </main>
 
@@ -197,27 +241,28 @@
   <div class="modal">
     <div class="modal-header">
       <h3 id="modalTitle">Modal</h3>
-      <button id="modalClose" class="btn-secondary" style="padding:4px 8px;"><i class="fas fa-times"></i></button>
+      <button id="modalClose" type="button" class="btn btn-ghost btn-sm"><i class="fas fa-times"></i></button>
     </div>
     <div id="modalBody" class="modal-body"></div>
     <div class="modal-footer">
-      <button id="modalCancel" class="btn-secondary">Cancel</button>
-      <button id="modalSave" class="btn-primary">Save</button>
+      <button id="modalCancel" type="button" class="btn btn-secondary">Cancel</button>
+      <button id="modalSave" type="button" class="btn btn-primary">Save</button>
     </div>
   </div>
 </div>
 
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h3>Checkout</h3><button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('checkoutModal').style.display='none';"><i class="fas fa-times"></i></button></div>
+      <div class="modal-body" id="checkoutBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('checkoutModal').style.display='none';">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmCheckout">Place Order</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/js/admin.js"></script>
 </body>
 </html>
-<!-- Checkout Modal -->
-<div id="checkoutModal" class="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;justify-content:center;align-items:center;">
-  <div class="modal" style="background:#fff;border-radius:8px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.12);">
-    <div class="modal-header"><h3>Checkout</h3><button class="btn-secondary" style="padding:4px 8px;" onclick="document.getElementById('checkoutModal').style.display='none';"><i class="fas fa-times"></i></button></div>
-    <div class="modal-body" id="checkoutBody" style="padding:24px;"></div>
-    <div class="modal-footer" style="padding:16px 24px;border-top:1px solid #e0dcd6;display:flex;justify-content:flex-end;gap:8px;">
-      <button class="btn-secondary" onclick="document.getElementById('checkoutModal').style.display='none';">Cancel</button>
-      <button class="btn-primary" id="confirmCheckout">Place Order</button>
-    </div>
-  </div>
-</div>

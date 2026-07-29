@@ -1,6 +1,7 @@
 /* auth.js — shared authentication logic */
 
 const API_BASE = window.location.origin + '/api';
+const AUTH_MESSAGE_KEY = 'auth_redirect_message';
 
 function showToast(message, type = 'info') {
   const toast = document.createElement('div');
@@ -8,6 +9,22 @@ function showToast(message, type = 'info') {
   toast.textContent = message;
   document.body.appendChild(toast);
   setTimeout(() => { toast.style.opacity='0'; setTimeout(()=>toast.remove(),300); }, 3000);
+}
+
+function isAuthRequest(url) {
+  return /\/api\/auth\/(login|register)\b/.test(url);
+}
+
+export function redirectToLogin(message = 'Your session expired. Please log in again.') {
+  localStorage.removeItem('token');
+  try {
+    sessionStorage.setItem(AUTH_MESSAGE_KEY, message);
+  } catch {
+    // sessionStorage may be unavailable in some environments
+  }
+  if (window.location.pathname !== '/login') {
+    window.location.href = '/login';
+  }
 }
 
 export async function safeFetch(url, options = {}) {
@@ -22,6 +39,9 @@ export async function safeFetch(url, options = {}) {
   }
   const data = await res.json();
   if (!res.ok) {
+    if (res.status === 401 && !isAuthRequest(url)) {
+      redirectToLogin(data.error || 'Your session expired. Please log in again.');
+    }
     throw new Error(data.error || `HTTP ${res.status}`);
   }
   return data;
@@ -30,6 +50,16 @@ export async function safeFetch(url, options = {}) {
 export function initAuth() {
   const loginForm = document.getElementById('loginForm');
   const registerForm = document.getElementById('registerForm');
+
+  try {
+    const authMessage = sessionStorage.getItem(AUTH_MESSAGE_KEY);
+    if (authMessage) {
+      sessionStorage.removeItem(AUTH_MESSAGE_KEY);
+      showToast(authMessage, 'error');
+    }
+  } catch {
+    // sessionStorage may be unavailable in some environments
+  }
 
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {

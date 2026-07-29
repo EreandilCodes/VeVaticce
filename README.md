@@ -19,11 +19,14 @@ npm run dev            # Development with nodemon
 
 - **Bilingual system** — Czech (default) + English
 - **Authentication** — JWT + bcrypt, roles: user/admin/dev/superadmin
-- **Admin panel** — Manage pages, projects, sets, products, categories, colors, digital patterns, videos, posts, media, orders, users, newsletter, menu, settings
+- **Admin panel** — Manage pages, projects, sets, products, categories, colors, product types, digital patterns, videos, posts, media, orders, users, newsletter, menu
+- **Product Types** — Extensible type system (yarn, hooks, tools, accessories, etc.). Admin-managed CRUD with delete protection.
+- **Product Colors** — Normalized M:N via `product_colors` junction. Multi-select with "No Color" mutual exclusion.
+- **Sets / Kits** — Sets composed of products + patterns with autocomplete search. Duplicate-free membership via junction tables.
 - **Public site** — Homepage with featured sets, project types, color picker, blog preview, newsletter signup
-- **Product system** — Generic products + crochet sets with color variants + digital patterns
+- **Product system** — Generic products with type assignment + crochet sets with color variants + digital patterns
 - **Order management** — Guest & registered checkout, mixed physical/digital orders, digital delivery status
-- **Media library** — Drag & drop image uploads
+- **Media library** — Image uploads with gallery picker
 - **Newsletter** — Double opt-in subscription
 
 ## Tech Stack
@@ -40,9 +43,18 @@ npm run dev            # Development with nodemon
 
 See `backend/database.js` for full schema. Key tables:
 - `users`, `categories`, `colors`, `difficulty_levels`, `tags`
-- `products`, `crochet_sets`, `set_variants`, `digital_patterns`, `projects`, `videos`, `posts`
+- `product_types`, `products`, `product_colors` (junction)
+- `crochet_sets`, `set_products` (junction), `set_patterns` (junction), `set_variants`
+- `digital_patterns`, `projects`, `videos`, `posts`
 - `page_content`, `menu_items`, `orders`, `order_items`, `newsletter_subscriptions`, `delivery_methods`
 - `gallery_folders`, `gallery_images`
+
+### Key Relationships
+
+- **Products → Colors**: M:N via `product_colors` (product_id, color_id). ON DELETE CASCADE both sides.
+- **Sets → Products**: M:N via `set_products` (set_id, product_id). ON DELETE CASCADE.
+- **Sets → Patterns**: M:N via `set_patterns` (set_id, pattern_id). ON DELETE CASCADE.
+- **Products → Product Types**: N:1 via `products.product_type_id` → `product_types.id`.
 
 ## Default Credentials
 
@@ -53,7 +65,11 @@ See `backend/database.js` for full schema. Key tables:
 All files are in `/home/inachis/VeVaticce`. Run tests with:
 
 ```bash
-npm test
+npm test                    # backend + frontend tests
+npm run test:backend        # backend only
+npm run test:frontend       # frontend only
+npm run test:watch          # backend in watch mode
+npm run test:coverage       # with coverage report
 ```
 
 ## License

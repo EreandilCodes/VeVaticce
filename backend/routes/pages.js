@@ -39,13 +39,15 @@ router.get('/:key', async (req, res) => {
 
 router.post('/', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
-    const { section_key, section_title, content, image_url, is_active } = req.body;
-    if (!section_key || !section_title) return res.status(400).json({ error: 'Section key and title are required' });
+    const { section_key, section_title, section_title_cz, section_title_en, content, content_cz, content_en, image_url, is_active } = req.body;
+    const cz = section_title_cz || section_title || '';
+    const en = section_title_en || '';
+    if (!section_key || !cz) return res.status(400).json({ error: 'Section key and Czech title are required' });
     const maxOrderResult = await db.prepare('SELECT MAX(display_order) as max FROM page_content').get();
     const nextOrder = (maxOrderResult.max || 0) + 1;
     const result = await db.prepare(
-      'INSERT INTO page_content (section_key, section_title, content, image_url, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(section_key, section_title, content || '', image_url || null, nextOrder, is_active !== undefined ? (is_active ? 1 : 0) : 1);
+      'INSERT INTO page_content (section_key, section_title, section_title_cz, section_title_en, content, content_cz, content_en, image_url, display_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(section_key, cz, cz, en, (content_cz || content || ''), (content_cz || content || ''), (content_en || ''), image_url || null, nextOrder, is_active !== undefined ? (is_active ? 1 : 0) : 1);
     const newSection = await db.prepare('SELECT * FROM page_content WHERE id = ?').get(result.lastInsertRowid);
     res.json(newSection);
   } catch (error) {
@@ -74,10 +76,13 @@ router.put('/reorder-batch', AuthMiddleware.verifyToken, AuthMiddleware.adminOnl
 
 router.put('/:id', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
-    const { section_key, section_title, content, image_url, is_active, display_order } = req.body;
+    const { section_key, section_title, section_title_cz, section_title_en, content, content_cz, content_en, image_url, is_active, display_order } = req.body;
+    const cz = section_title_cz || section_title || '';
+    const en = section_title_en || '';
+    if (!section_key || !cz) return res.status(400).json({ error: 'Section key and Czech title are required' });
     await db.prepare(
-      'UPDATE page_content SET section_key = ?, section_title = ?, content = ?, image_url = ?, is_active = ?, display_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
-    ).run(section_key, section_title, content || '', image_url || null, is_active ? 1 : 0, display_order || 0, req.params.id);
+      'UPDATE page_content SET section_key = ?, section_title = ?, section_title_cz = ?, section_title_en = ?, content = ?, content_cz = ?, content_en = ?, image_url = ?, is_active = ?, display_order = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
+    ).run(section_key, cz, cz, en, (content_cz || content || ''), (content_cz || content || ''), (content_en || ''), image_url || null, is_active ? 1 : 0, display_order || 0, req.params.id);
     const section = await db.prepare('SELECT * FROM page_content WHERE id = ?').get(req.params.id);
     res.json(section);
   } catch (error) {

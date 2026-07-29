@@ -28,8 +28,8 @@ router.get('/admin/all', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, a
 router.post('/', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
     const { parent_id, title_cz, title_en, slug, description_cz, description_en, image_url, display_order } = req.body;
-    if (!title_cz || !title_en || !slug) {
-      return res.status(400).json({ error: 'Title (CZ/EN) and slug are required' });
+    if (!title_cz || !slug) {
+      return res.status(400).json({ error: 'Czech title and slug are required' });
     }
     const result = await db.prepare(
       'INSERT INTO categories (parent_id, title_cz, title_en, slug, description_cz, description_en, image_url, display_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'

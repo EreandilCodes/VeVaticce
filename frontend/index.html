@@ -14,7 +14,7 @@
 <!-- Header -->
 <header class="site-header">
   <div class="container" style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-    <div class="site-logo">Ve Vatičce <span class="logo-accent">♡</span></div>
+     <a href="/" class="site-logo">Ve Vatičce <span class="logo-accent">♡</span></a>
     <nav class="site-nav">
       <a href="/shop/sety">Sety</a>
       <a href="/shop/projekty">Projekty</a>
@@ -26,10 +26,10 @@
     </nav>
     <div class="header-actions">
       <a href="#" title="Search"><i class="fas fa-search"></i></a>
-      <a href="#" class="lang-toggle">CZ</a>
+      <a href="/en" class="lang-toggle">EN</a>
       <a href="/login" title="Account"><i class="fas fa-user"></i></a>
       <a href="/wishlist" title="Wishlist"><i class="fas fa-heart"></i></a>
-      <a href="/cart" title="Cart" style="position:relative;"><i class="fas fa-shopping-bag"></i><span class="cart-badge">2</span></a>
+      <a href="/cart" title="Cart" style="position:relative;"><i class="fas fa-shopping-bag"></i><span class="cart-badge" style="display:none;">0</span></a>
       <span class="mobile-menu-btn"><i class="fas fa-bars"></i></span>
     </div>
   </div>
@@ -113,84 +113,7 @@
 <section style="background:var(--color-bg-soft);padding:var(--space-3xl) 0;">
   <div class="container">
     <h2 class="slide-up" style="text-align:center;margin-bottom:var(--space-3xl);">Nejoblíbenější sety</h2>
-    <div class="bento-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
-      <!-- Product card example -->
-      <div class="card card-product hover-lift">
-        <div class="card-product__image">
-          <img src="https://images.unsplash.com/photo-1603569639068-348c32311b13?auto=format&fit=crop&w=600&q=80" alt="Síťová kabelka">
-          <span class="card-product__badge">Novinka</span>
-        </div>
-        <div class="card-product__body">
-          <div class="card-product__title">Síťová kabelka</div>
-          <div class="card-product__price">od 799 Kč</div>
-          <div class="color-swatches">
-            <span class="color-swatch" style="background:#333;"></span>
-            <span class="color-swatch" style="background:#e0c8a0;"></span>
-            <span class="color-swatch" style="background:#d4a8a0;"></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card card-product hover-lift">
-        <div class="card-product__image">
-          <img src="https://images.unsplash.com/photo-1543073270-d78a0f69498e?auto=format&fit=crop&w=600&q=80" alt="Medvídek Bruno">
-          <span class="card-product__badge" style="background:var(--color-olive);">Top</span>
-        </div>
-        <div class="card-product__body">
-          <div class="card-product__title">Medvídek Bruno</div>
-          <div class="card-product__price">od 549 Kč</div>
-          <div class="color-swatches">
-            <span class="color-swatch" style="background:#a08060;"></span>
-            <span class="color-swatch" style="background:#e8d8c8;"></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card card-product hover-lift">
-        <div class="card-product__image">
-          <img src="https://images.unsplash.com/photo-1513695642422-24e383d50760?auto=format&fit=crop&w=600&q=80" alt="Ponožky Comfort">
-          <span class="card-product__badge" style="background:var(--color-mustard);">Bestseller</span>
-        </div>
-        <div class="card-product__body">
-          <div class="card-product__title">Ponožky Comfort</div>
-          <div class="card-product__price">od 649 Kč</div>
-          <div class="color-swatches">
-            <span class="color-swatch" style="background:#c8d8e0;"></span>
-            <span class="color-swatch" style="background:#e0c8d0;"></span>
-            <span class="color-swatch" style="background:#d0d8c0;"></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card card-product hover-lift">
-        <div class="card-product__image">
-          <img src="https://images.unsplash.com/photo-1513519245088-0e1292e5ae27?auto=format&fit=crop&w=600&q=80" alt="Košík Boho">
-        </div>
-        <div class="card-product__body">
-          <div class="card-product__title">Košík Boho</div>
-          <div class="card-product__price">od 499 Kč</div>
-          <div class="color-swatches">
-            <span class="color-swatch" style="background:#a08060;"></span>
-            <span class="color-swatch" style="background:#d0c8a0;"></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="card card-product hover-lift">
-        <div class="card-product__image">
-          <img src="https://images.unsplash.com/photo-1485230905346-71ccb9516695?auto=format&fit=crop&w=600&q=80" alt="Bavlněný klobouk">
-          <span class="card-product__badge" style="background:var(--color-olive);">Novinka</span>
-        </div>
-        <div class="card-product__body">
-          <div class="card-product__title">Bavlněný klobouk</div>
-          <div class="card-product__price">od 899 Kč</div>
-          <div class="color-swatches">
-            <span class="color-swatch" style="background:#f0e8d8;"></span>
-            <span class="color-swatch" style="background:#e8d0c8;"></span>
-            <span class="color-swatch" style="background:#d0d0d0;"></span>
-          </div>
-        </div>
-      </div>
+    <div id="featuredSets" class="bento-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
     </div>
   </div>
 </section>
@@ -223,7 +146,7 @@
   <div class="container">
     <div class="promo-card promo-card--mustard" style="text-align:center;max-width:800px;margin:0 auto;">
       <h3 style="margin-bottom:16px;">Inspirace, novinky a slevy přímo do tvé schránky.</h3>
-      <form style="display:flex;gap:12px;justify-content:center;max-width:480px;margin:0 auto;flex-wrap:wrap;">
+      <form id="newsletterForm" style="display:flex;gap:12px;justify-content:center;max-width:480px;margin:0 auto;flex-wrap:wrap;">
         <input type="email" placeholder="Tvůj email" class="form-input" style="flex:1;min-width:220px;">
         <button type="submit" class="btn btn-olive">Přihlásit se</button>
       </form>
@@ -251,7 +174,7 @@
   <div class="container">
     <div class="footer__top">
       <div>
-        <div class="site-logo" style="color:var(--color-white);margin-bottom:16px;">Ve Vatičce</div>
+        <a href="/" class="site-logo" style="color:var(--color-white);margin-bottom:16px;">Ve Vatičce</a>
         <p class="small-text">Háčkování s láskou. Kreativní sety pro každou, kdo chce tvořit s radostí.</p>
       </div>
       <div>
@@ -302,5 +225,6 @@
   </div>
 </footer>
 
+<script type="module" src="/js/public.js"></script>
 </body>
 </html>

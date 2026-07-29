@@ -28,10 +28,10 @@ router.get('/admin/all', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, a
 router.post('/', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
     const { name_cz, name_en, slug, hex_code, display_order } = req.body;
-    if (!name_cz || !name_en || !slug) return res.status(400).json({ error: 'Name (CZ/EN) and slug are required' });
+    if (!name_cz || !slug) return res.status(400).json({ error: 'Czech name and slug are required' });
     const result = await db.prepare(
       'INSERT INTO colors (name_cz, name_en, slug, hex_code, display_order) VALUES (?, ?, ?, ?, ?)'
-    ).run(name_cz, name_en, slug, hex_code || null, display_order || 0);
+    ).run(name_cz, name_en || '', slug, hex_code || null, display_order || 0);
     const color = await db.prepare('SELECT * FROM colors WHERE id = ?').get(result.lastInsertRowid);
     res.status(201).json(color);
   } catch (error) {
@@ -59,6 +59,7 @@ router.put('/:id', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (
 
 router.delete('/:id', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
+    await db.prepare('DELETE FROM product_colors WHERE color_id = ?').run(req.params.id);
     await db.prepare('DELETE FROM colors WHERE id = ?').run(req.params.id);
     res.json({ message: 'Color deleted successfully' });
   } catch (error) {

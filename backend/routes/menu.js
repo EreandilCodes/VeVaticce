@@ -33,7 +33,7 @@ router.get('/admin/all', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, a
 router.post('/', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
     const { menu_key, label_cz, label_en, href, icon, display_order, is_active, show_when_logged_in } = req.body;
-    if (!menu_key || !label_cz || !label_en || !href) return res.status(400).json({ error: 'Menu key, labels (CZ/EN) and href are required' });
+    if (!menu_key || !label_cz || !href) return res.status(400).json({ error: 'Menu key, Czech label and href are required' });
     if (!isValidHref(href)) return res.status(400).json({ error: 'Invalid href value' });
     const result = await db.prepare(
       'INSERT INTO menu_items (menu_key, label_cz, label_en, href, icon, display_order, is_active, show_when_logged_in) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'

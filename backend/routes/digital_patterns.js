@@ -6,7 +6,8 @@ import { logger } from '../logger.js';
 const router = express.Router();
 
 function generateSlug(title) {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const map = { 'á':'a','ä':'a','č':'c','ď':'d','é':'e','ě':'e','ë':'e','í':'i','ï':'i','ň':'n','ó':'o','ö':'o','ř':'r','š':'s','ť':'t','ú':'u','ů':'u','ü':'u','ý':'y','ž':'z' };
+  return title.replace(/[áäčďéěëíïňóöřšťúůüýž]/g, c => map[c]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 router.get('/', async (req, res) => {
@@ -78,6 +79,7 @@ router.put('/:id', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (
 
 router.delete('/:id', AuthMiddleware.verifyToken, AuthMiddleware.adminOnly, async (req, res) => {
   try {
+    await db.prepare('DELETE FROM set_patterns WHERE pattern_id = ?').run(req.params.id);
     await db.prepare('DELETE FROM digital_patterns WHERE id = ?').run(req.params.id);
     res.json({ message: 'Digital pattern deleted successfully' });
   } catch (error) {

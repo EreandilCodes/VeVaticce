@@ -11,6 +11,7 @@ import authRoutes              from './routes/auth.js';
 import usersRoutes             from './routes/users.js';
 import categoriesRoutes        from './routes/categories.js';
 import colorsRoutes            from './routes/colors.js';
+import productTypesRoutes      from './routes/product-types.js';
 import difficultyLevelsRoutes  from './routes/difficulty_levels.js';
 import tagsRoutes              from './routes/tags.js';
 import productsRoutes          from './routes/products.js';
@@ -106,6 +107,7 @@ initWithTimeout
     app.use('/api/colors',            colorsRoutes);
     app.use('/api/difficulty-levels', difficultyLevelsRoutes);
     app.use('/api/tags',              tagsRoutes);
+    app.use('/api/product-types',     productTypesRoutes);
     app.use('/api/products',          productsRoutes);
     app.use('/api/projects',          projectsRoutes);
     app.use('/api/sets',             setsRoutes);
@@ -129,8 +131,12 @@ initWithTimeout
     app.get('/about', (_req, res) => { res.sendFile(path.join(__dirname, '../frontend/index.html')); });
     app.get('/contact', (_req, res) => { res.sendFile(path.join(__dirname, '../frontend/index.html')); });
 
-    app.get('*', (_req, res) => {
+    app.get('/en', (_req, res) => {
       res.sendFile(path.join(__dirname, '../frontend/public.html'));
+    });
+
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(__dirname, '../frontend/index.html'));
     });
 
     app.use((err, req, res, _next) => {
